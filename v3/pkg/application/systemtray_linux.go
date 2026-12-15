@@ -679,7 +679,9 @@ func (s *linuxSystemTray) register() bool {
 	obj := s.conn.Object("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher")
 	call := obj.Call("org.kde.StatusNotifierWatcher.RegisterStatusNotifierItem", 0, itemPath)
 	if call.Err != nil {
-		globalApplication.error("systray error: failed to register: %w", call.Err)
+		// Not an error: desktops without a tray host no watcher (GNOME
+		// without an extension, Flatpak without the portal permission).
+		globalApplication.info("systray: status notifier watcher unavailable, tray disabled: %v", call.Err)
 		return false
 	}
 
